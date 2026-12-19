@@ -8,7 +8,7 @@ I built and experimented with five different recommendation approaches to unders
 
 The main goal was to build a personalized recommendation system and find out which approach gives better recommendations.
 
-🔗 **Live Application:** https://recommender-system-4.onrender.com
+🔗 **Live Application:** https://cineverse-7d01.onrender.com/
 
 ---
 
