@@ -23,20 +23,24 @@ RATING_COLUMNS = ["user_id", "movie_id", "rating", "timestamp"]
 K = 5
 USERS_TO_EVALUATE = 100
 
-# Collaborative Filtering weights.
-# Content-Based weight is automatically calculated as 1 - CF weight.
-WEIGHTS = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+# Candidate weights for validation-based optimization.
+WEIGHTS = [
+    0.0, 0.1, 0.2, 0.3, 0.4, 0.5,
+    0.6, 0.7, 0.8, 0.9, 1.0
+]
 
 
 def precision_at_k(recommended, relevant, k):
     if k <= 0:
         raise ValueError("k must be greater than zero")
+
     return len(set(recommended[:k]) & relevant) / k
 
 
 def recall_at_k(recommended, relevant, k):
     if not relevant:
         return 0.0
+
     return len(set(recommended[:k]) & relevant) / len(relevant)
 
 
@@ -169,8 +173,15 @@ def create_validation_split(train):
         if len(group) <= 1:
             continue
 
-        n_validation = max(1, int(round(len(group) * 0.20)))
-        n_validation = min(n_validation, len(group) - 1)
+        n_validation = max(
+            1,
+            int(round(len(group) * 0.20))
+        )
+
+        n_validation = min(
+            n_validation,
+            len(group) - 1
+        )
 
         selected = rng.choice(
             group.index.to_numpy(),
@@ -239,7 +250,8 @@ def tune_hybrid_weights(train, k=5, users_to_evaluate=100):
             relevant = relevant_by_user[user_id]
 
             seen, _, _, cf_norm, cb_norm = get_raw_scores(
-                model, user_id
+                model,
+                user_id,
             )
 
             for cf_weight in WEIGHTS:
@@ -286,16 +298,18 @@ def tune_hybrid_weights(train, k=5, users_to_evaluate=100):
     print(f"Validation ratings: {len(validation):,}")
     print("\nWeight comparison:")
 
-    print(summary.to_string(
-        index=False,
-        formatters={
-            "cf_weight": "{:.1f}".format,
-            "cb_weight": "{:.1f}".format,
-            "precision@k": "{:.4f}".format,
-            "recall@k": "{:.4f}".format,
-            "ndcg@k": "{:.4f}".format,
-        },
-    ))
+    print(
+        summary.to_string(
+            index=False,
+            formatters={
+                "cf_weight": "{:.1f}".format,
+                "cb_weight": "{:.1f}".format,
+                "precision@k": "{:.4f}".format,
+                "recall@k": "{:.4f}".format,
+                "ndcg@k": "{:.4f}".format,
+            },
+        )
+    )
 
     best = summary.iloc[0]
     best_cf_weight = float(best["cf_weight"])
@@ -319,7 +333,7 @@ def evaluate_final_test(
     users_to_evaluate=100,
 ):
     """
-    Evaluate the selected hybrid weights on u1.test.
+    Evaluate selected hybrid weights on untouched u1.test.
     """
 
     model = HybridMovieRecommender(
@@ -347,7 +361,9 @@ def evaluate_final_test(
         eligible_users = eligible_users[:users_to_evaluate]
 
     if not eligible_users:
-        raise ValueError("No eligible users found in the test split.")
+        raise ValueError(
+            "No eligible users found in the test split."
+        )
 
     metric_rows = []
 
@@ -381,7 +397,10 @@ def evaluate_final_test(
             ["precision@k", "recall@k", "ndcg@k"]
         ]
         .mean()
-        .sort_values("ndcg@k", ascending=False)
+        .sort_values(
+            "ndcg@k",
+            ascending=False,
+        )
         .reset_index()
     )
 
@@ -399,17 +418,20 @@ def evaluate_final_test(
     print(f"Cut-off: K = {k}")
     print(
         f"Selected hybrid weights: "
-        f"CF = {cf_weight:.1f}, CB = {1.0 - cf_weight:.1f}\n"
+        f"CF = {cf_weight:.1f}, "
+        f"CB = {1.0 - cf_weight:.1f}\n"
     )
 
-    print(summary.to_string(
-        index=False,
-        formatters={
-            "precision@k": "{:.4f}".format,
-            "recall@k": "{:.4f}".format,
-            "ndcg@k": "{:.4f}".format,
-        },
-    ))
+    print(
+        summary.to_string(
+            index=False,
+            formatters={
+                "precision@k": "{:.4f}".format,
+                "recall@k": "{:.4f}".format,
+                "ndcg@k": "{:.4f}".format,
+            },
+        )
+    )
 
     print(f"\nSaved final results to: {output_file}")
 
@@ -435,14 +457,14 @@ def evaluate(k=K, users_to_evaluate=USERS_TO_EVALUATE):
         names=RATING_COLUMNS,
     )
 
-    # Step 1: Tune weights using a validation split of u1.base.
+    # Step 1: Tune weights using validation data from u1.base.
     best_cf_weight = tune_hybrid_weights(
         train,
         k=k,
         users_to_evaluate=users_to_evaluate,
     )
 
-    # Step 2: Evaluate the selected weights on untouched u1.test.
+    # Step 2: Evaluate selected weights on untouched u1.test.
     summary = evaluate_final_test(
         train,
         test,
@@ -451,9 +473,8 @@ def evaluate(k=K, users_to_evaluate=USERS_TO_EVALUATE):
         users_to_evaluate=users_to_evaluate,
     )
 
-    print("\nRMSE is not included because the current models")
-    print("produce ranked recommendations, not predicted ratings.")
-    print("We can add RMSE after implementing a rating-prediction model.")
+    print("\nRMSE is not included because these models")
+    print("are evaluated as ranked recommendation systems.")
 
     return summary
 

@@ -3,3 +3,4 @@ scikit-learn
 streamlit
 flask
 numpy 
+scikit-surprise 

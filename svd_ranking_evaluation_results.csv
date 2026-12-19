@@ -1,0 +1,2 @@
+model,users_evaluated,k,precision@k,recall@k,ndcg@k
+SVD,100,5,0.182,0.02767014574149826,0.19896324333273302

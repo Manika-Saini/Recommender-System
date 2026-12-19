@@ -1,0 +1,2 @@
+model,RMSE,MAE,n_factors,n_epochs,lr_all,reg_all
+SVD Tuned,0.9356244424247846,0.737371499710179,50,20,0.01,0.05
