@@ -162,35 +162,13 @@ I evaluated all five recommendation approaches using the MovieLens 100K dataset.
 
 ### Performance Visualization
 
-**Precision@5**
+### Performance Visualization
 
-```text
-Hybrid          ████████████████████  0.3940
-Collaborative   ████████████████████  0.3920
-SVD             █████████             0.1780
-Popularity      █████████             0.1700
-Content-Based   ███                   0.0660
-```
+The following charts compare the five recommendation approaches across Precision@5, Recall@5, and NDCG@5.
 
-**Recall@5**
+![Model Performance Comparison](images/model_comparison.png)
 
-```text
-Hybrid          ████████████████████  0.0851
-Collaborative   ████████████████████  0.0842
-SVD             ██████                0.0270
-Popularity      ██████                0.0261
-Content-Based   ███                   0.0110
-```
-
-**NDCG@5**
-
-```text
-Collaborative   ████████████████████  0.4110
-Hybrid          ████████████████████  0.4103
-SVD             ██████████            0.1991
-Popularity      ████████              0.1642
-Content-Based   ████                  0.0732
-```
+The comparison shows that Hybrid achieved the highest Precision@5 and Recall@5, while Collaborative Filtering achieved the highest NDCG@5.
 
 ### What did I learn from the results?
 
